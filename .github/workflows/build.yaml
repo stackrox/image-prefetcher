@@ -7,7 +7,7 @@ permissions:
   checks: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
@@ -385,6 +385,14 @@ jobs:
         uses: "google-github-actions/setup-gcloud@v3"
         with:
           install_components: "gke-gcloud-auth-plugin"
+
+      # setup-gcloud stores the credentials in gcloud's own store; clear the
+      # file-override auth@v3 set, or gcloud config config-helper crashes with
+      # "'Credentials' object has no attribute 'private_key_id'" on valid keys
+      # (google-github-actions/auth#535). Same workaround as stackrox's
+      # .github/actions/job-preamble.
+      - name: Use stored gcloud credentials
+        run: echo "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE=" >> "$GITHUB_ENV"
 
       - name: Install infractl
         uses: stackrox/actions/infra/install-infractl@main
